@@ -28,6 +28,10 @@ FORM: Generative canvas bloom, single authored moment, Midnight Stargazer (user-
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;background:var(--night);overflow:hidden;overscroll-behavior:none}
   body{color:var(--blush);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+  #mute{position:fixed;top:max(14px, env(safe-area-inset-top));right:14px;z-index:2;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,214,229,.28);background:rgba(20,4,14,.55);color:#ffd6e5;font-size:18px;line-height:1;cursor:pointer}
+  #mute.off{opacity:.45;text-decoration:line-through}
+  #mute:focus-visible{outline:2px solid #ffd6e5;outline-offset:2px}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
   .msg{
     position:fixed;left:0;right:0;
@@ -62,6 +66,8 @@ FORM: Generative canvas bloom, single authored moment, Midnight Stargazer (user-
 </head>
 <body>
 <canvas id="c" role="img" aria-label="A glowing code that turns into a bouquet of lilies when touched"></canvas>
+<audio id="song" src="sahiba.mp3" preload="auto" loop></audio>
+<button id="mute" aria-label="Mute music" hidden>♪</button>
 <button id="skip" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Open the flowers</button>
 <script>
 (() => {
@@ -519,8 +525,21 @@ FORM: Generative canvas bloom, single authored moment, Midnight Stargazer (user-
     }
   }
 
+  const song = document.getElementById('song'), muteBtn = document.getElementById('mute');
+  function startSong(){
+    song.volume = 1;
+    const pr = song.play();
+    if (pr && pr.catch) pr.catch(() => {});
+    muteBtn.hidden = false;
+  }
+  muteBtn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    song.muted = !song.muted;
+    muteBtn.classList.toggle('off', song.muted);
+    muteBtn.setAttribute('aria-label', song.muted ? 'Play music' : 'Mute music');
+  });
   function rebloom(e){
-    if (state === 'qr'){ startMorph(e, performance.now()); return; }
+    if (state === 'qr'){ startSong(); startMorph(e, performance.now()); return; }
     if (closing) return;
     const B = (performance.now() - bloomStart) / 1000 + BLOOM_OFFSET;
     if (B < 6.5 + MAX_DELAY) { emit(14, true); return; }       // still opening: just sprinkle pollen
